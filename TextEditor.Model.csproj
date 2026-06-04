@@ -1,0 +1,65 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using TextEditor.Model.Services.Interfaces;
+
+namespace TextEditor.Model.Services
+{
+    //{
+    //    textSettings:
+    //    {
+    //        fontSize: 14
+    //        fontFamily: arial          
+    //    }
+    //}
+
+    public sealed class SettingsLoaderService : ISettingsLoaderService
+    {
+        /// <summary>
+        /// Loads the config file if one exists, otherwise creates a config file.
+        /// </summary>
+        /// <param name="configPath">Provided path</param>
+        /// <returns></returns>
+        public async Task<ApplicationSettings> LoadAsync(string configPath)
+        {
+            using FileStream stream = File.Open(configPath, FileMode.OpenOrCreate);
+
+            JsonSerializerOptions options = new JsonSerializerOptions() 
+            {
+                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            };
+            ApplicationSettings? appSettings;
+
+            try
+            {
+                appSettings = await JsonSerializer.DeserializeAsync<ApplicationSettings>(stream, options);
+            }
+            catch
+            {
+                appSettings = new ApplicationSettings()
+                {
+                    FontSize = 16,
+                    Language = "en-US",
+                };
+
+                await JsonSerializer.SerializeAsync(stream, appSettings, options);
+            }
+
+            return appSettings!;
+        }
+        public Task SaveAsync(ApplicationSettings settings, string configPath)
+        {
+            using FileStream stream = File.Open(configPath, FileMode.Create);
+
+            JsonSerializerOptions options = new JsonSerializerOptions()
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            };
+
+            return JsonSerializer.SerializeAsync<ApplicationSettings>(stream, settings, options);
+        }
+    }
+}

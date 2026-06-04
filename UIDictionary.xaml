@@ -1,0 +1,53 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Security;
+using System.Text;
+using System.Threading.Tasks;
+using TextEditor.Model;
+
+namespace TextEditor.Wpf.Helpers
+{
+    internal static class FileNodeHelper
+    {
+        public static FileNode CreateFileNode(string path)
+        {
+            if (Directory.Exists(path))
+            {
+                return CreateFolder(path);
+            }
+
+            return CreateFile(path);
+        }
+        public static FileNode CreateFolder(string path)
+        {
+            FileNode dir = new FileNode(path, GetName(path), true);
+            
+            dir.Children.Add(new FileNode("dummy", "dummy", false));
+
+            return dir;
+        }
+
+        public static FileNode CreateFile(string path)
+        {
+            return new FileNode(path, GetName(path), false);
+        }
+        public static string GetName(string path)
+        {
+            return Path.GetFileName(path);
+        }
+
+        public static string GetTabName(string value, bool isPath = true)
+        {
+            string name = isPath ? GetName(value) : value;
+            
+            if (name.Length > 32)
+            {
+                return name.Substring(0, 32) + "...";
+            }
+            return name;
+        }
+    }
+}

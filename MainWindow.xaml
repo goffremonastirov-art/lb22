@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TextEditor.Model;
+
+namespace TextEditor.Wpf
+{
+    internal static class AppContextHelper
+    {
+        public const string ConfigPath = "C:\\Users\\Public\\textEditorConfig.json";
+
+        public const string ContextHelpPath = "C:\\Users\\Public\\textEditorHelp.hlp";
+
+        public static ApplicationSettings AppSettings { get; set; }
+
+        public static readonly string[] SupportedLanguages = ["en-US", "uk-UA"];
+
+        public static Trie? ClueDefinitionTrie { get; set; }
+    }
+}
